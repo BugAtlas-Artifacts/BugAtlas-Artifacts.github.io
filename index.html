@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BugAtlas: Inferring Neuro-Symbolic Specifications for Bug Detection</title>
+<meta name="description" content="BugAtlas infers reusable bug specifications from existing bug fixes and uses them to find similar bugs across a codebase.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<header><h1>BugAtlas</h1><nav></nav></header>
+
+<section class="h-hero">
+  <div class="h-wrap">
+    <h1 class="h-title">BugAtlas</h1>
+    <p class="h-sub">Inferring Neuro-Symbolic Specifications for Bug Detection</p>
+    <p class="h-anon">Anonymous submission</p>
+    <div class="h-btns">
+      <a class="btn" href="comparison.html">Results</a>
+      <a class="btn" href="ablation.html">Ablation</a>
+      <a class="btn" href="cases.html">Bug Reports</a>
+      <a class="btn" href="https://github.com/BugAtlas-Artifacts/BugAtlas" target="_blank" rel="noopener">Code</a>
+    </div>
+    <div class="h-stats" id="stats"></div>
+  </div>
+</section>
+
+<main class="h-main">
+  <section>
+    <h2>Overview</h2>
+    <p>AI coding agents are increasingly used for software engineering tasks, yet they still struggle with bugs whose
+    correctness conditions depend on project-specific knowledge. Once such a bug is fixed, similar instances often remain
+    elsewhere in the codebase. Existing bug reports and fix patches carry this knowledge, but they are not directly
+    reusable as detectors: they mix local symptoms, reviewer intuition, and implicit project assumptions.</p>
+    <p><b>BugAtlas</b> turns one existing bug fix into a reusable <b>bug specification</b> and uses it to find similar bugs
+    across the codebase.</p>
+    <div class="h-feats">
+      <div class="h-feat"><b>Neuro-symbolic specifications</b><span>Syntactic triggers cheaply locate candidate code;
+        semantic constraints in natural language decide whether a candidate is a bug.</span></div>
+      <div class="h-feat"><b>Generalized from one fix</b><span>The condition that the fix makes false is extracted as the
+        core of the bug, then generalized over related regions found across the repository.</span></div>
+      <div class="h-feat"><b>Calibrated by dry runs</b><span>The specification is refined on validated dry-run reports. Regression
+        validation accepts only revisions that do better on every labeled case, and an overfitting check rejects local
+        exceptions.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Workflow</h2>
+    <figure class="h-fig"><img src="img/workflow.png" alt="The workflow of BugAtlas: specification generalization (core condition extraction, related region exploration, specification generation) followed by iterative specification refinement">
+      <figcaption>The workflow of BugAtlas.</figcaption></figure>
+    <p><b>Specification generalization.</b> From the seed bug report and its fix, an agent writes the conditions under
+    which the bug is present. BugAtlas removes them one at a time to find the core condition, the one that separates the
+    code before the fix from the code after it. It then explores the repository for related regions, where other code
+    does the same thing, and generates a specification that covers the seed and these regions.</p>
+    <p><b>Iterative specification refinement.</b> The specification runs on sampled files, and an LLM-based validator
+    checks the reports. False positives and missed bugs drive a revision, which is kept only if it passes regression
+    validation. The loop ends when the labeled cases are all judged correctly or the round limit is reached.</p>
+  </section>
+
+  <section>
+    <h2>Results on the Linux kernel</h2>
+    <p>We take 50 bug-fix commits from Linux drivers as seed patches. For each, every method infers a detector from
+    the patch and scans the driver directory that contains it. Each report is checked against the kernel source and labeled a true or false positive; reports of one method in the same function are counted once.</p>
+    <div class="h-chart" id="chart"></div>
+    <p class="h-more"><a href="comparison.html">Full comparison →</a> &nbsp; <a href="ablation.html">Ablation →</a> &nbsp;
+    <a href="cases.html">Browse all true-positive reports →</a></p>
+  </section>
+</main>
+<footer class="h-foot">BugAtlas · anonymous artifact</footer>
+<script src="app.js"></script>
+</body>
+</html>
